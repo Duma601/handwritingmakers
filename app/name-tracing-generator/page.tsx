@@ -34,7 +34,11 @@ export default function NameTracingGeneratorPage() {
           Type a first name, last name, or both. The sheet updates as you type.
         </p>
       </header>
-      <WorksheetStudio defaultText="Emma" showExamples />
+      <WorksheetStudio
+        defaultText="Emma"
+        settingsKey="hm:name-tracing-generator:style"
+        showExamples
+      />
       <section className="no-print mx-auto mt-12 max-w-[1180px] px-4 pb-16 lg:px-10">
         <h2 className="text-center font-display text-4xl text-ink">Questions</h2>
         <div className="mt-6">

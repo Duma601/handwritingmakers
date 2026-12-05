@@ -31,6 +31,7 @@ async function StudioWithPrefill({
   return (
     <WorksheetStudio
       defaultText={startingText(params.text)}
+      settingsKey="hm:handwriting-worksheet-generator:style"
       showExamples
       showSteps
     />
@@ -67,6 +68,7 @@ export default function HandwritingWorksheetGeneratorPage({
         fallback={
           <WorksheetStudio
             defaultText={DEFAULT_WORKSHEET_TEXT}
+            settingsKey="hm:handwriting-worksheet-generator:style"
             showExamples
             showSteps
           />

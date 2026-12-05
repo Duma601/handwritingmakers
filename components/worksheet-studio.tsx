@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { ScaledSheet } from "@/components/scaled-sheet";
 import { HelpTip } from "@/components/help-tip";
 import { SheetModal } from "@/components/sheet-modal";
@@ -29,6 +29,104 @@ function clampFontSize(value: number) {
   return Math.min(72, Math.max(28, Math.round(value)));
 }
 
+type StyleSettings = {
+  style: HandwritingStyle;
+  tracing: TracingMode;
+  fontSize: number;
+  lineHeight: number;
+  paper: PaperSize;
+  guide: GuideMode;
+};
+
+const DEFAULT_STYLE_SETTINGS: StyleSettings = {
+  style: "print",
+  tracing: "dashed",
+  fontSize: 52,
+  lineHeight: 2.1,
+  paper: "letter",
+  guide: "baseline",
+};
+
+function isOneOf<T extends string>(value: unknown, allowed: readonly T[]): value is T {
+  return typeof value === "string" && (allowed as readonly string[]).includes(value);
+}
+
+function readStyleSettings(key: string): StyleSettings {
+  const fallback = { ...DEFAULT_STYLE_SETTINGS };
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    const data: unknown = JSON.parse(raw);
+    if (!data || typeof data !== "object") return fallback;
+    const record = data as Record<string, unknown>;
+    const fontSize =
+      typeof record.fontSize === "number" &&
+      Number.isInteger(record.fontSize) &&
+      record.fontSize >= 28 &&
+      record.fontSize <= 72
+        ? record.fontSize
+        : fallback.fontSize;
+    const lineHeight =
+      typeof record.lineHeight === "number" &&
+      Number.isFinite(record.lineHeight) &&
+      record.lineHeight >= 1.6 &&
+      record.lineHeight <= 2.8
+        ? record.lineHeight
+        : fallback.lineHeight;
+    return {
+      style: isOneOf(record.style, ["print", "cursive"]) ? record.style : fallback.style,
+      tracing: isOneOf(record.tracing, ["dashed", "outline", "solid"])
+        ? record.tracing
+        : fallback.tracing,
+      fontSize,
+      lineHeight,
+      paper: isOneOf(record.paper, ["letter", "a4"]) ? record.paper : fallback.paper,
+      guide: isOneOf(record.guide, ["baseline", "four-line"]) ? record.guide : fallback.guide,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+function writeStyleSettings(key: string, settings: StyleSettings) {
+  try {
+    localStorage.setItem(key, JSON.stringify(settings));
+  } catch {
+    // A full disk or private mode should not block the sheet.
+  }
+}
+
+const styleListeners = new Set<() => void>();
+const styleCache = new Map<string, StyleSettings>();
+
+function subscribeStyleSettings(listener: () => void) {
+  styleListeners.add(listener);
+  const onStorage = (event: StorageEvent) => {
+    if (!event.key?.startsWith("hm:")) return;
+    styleCache.delete(event.key);
+    listener();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    styleListeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function getStyleSettings(key: string): StyleSettings {
+  const cached = styleCache.get(key);
+  if (cached) return cached;
+  const stored = readStyleSettings(key);
+  styleCache.set(key, stored);
+  return stored;
+}
+
+function updateStyleSettings(key: string, settings: StyleSettings) {
+  styleCache.set(key, settings);
+  writeStyleSettings(key, settings);
+  styleListeners.forEach((listener) => listener());
+}
+
 const practiceSteps = [
   {
     n: "01",
@@ -51,20 +149,26 @@ export function WorksheetStudio({
   defaultText,
   showExamples = false,
   showSteps = false,
+  settingsKey,
 }: {
   defaultText: string;
   showExamples?: boolean;
   showSteps?: boolean;
+  settingsKey: string;
 }) {
   const initialText = startingText(defaultText);
   const [text, setText] = useState(initialText);
-  const [style, setStyle] = useState<HandwritingStyle>("print");
-  const [tracing, setTracing] = useState<TracingMode>("dashed");
-  const [fontSize, setFontSize] = useState(52);
-  const [lineHeight, setLineHeight] = useState(2.1);
-  const [paper, setPaper] = useState<PaperSize>("letter");
-  const [guide, setGuide] = useState<GuideMode>("baseline");
   const [example, setExample] = useState<SheetExample | null>(null);
+  const settings = useSyncExternalStore(
+    subscribeStyleSettings,
+    () => getStyleSettings(settingsKey),
+    () => DEFAULT_STYLE_SETTINGS,
+  );
+  const { style, tracing, fontSize, lineHeight, paper, guide } = settings;
+
+  function saveSettings(patch: Partial<StyleSettings>) {
+    updateStyleSettings(settingsKey, { ...getStyleSettings(settingsKey), ...patch });
+  }
 
   const layout = buildWorksheetLayout({
     text,
@@ -90,18 +194,20 @@ export function WorksheetStudio({
 
   function applyExample(next: SheetExample) {
     setText(next.text);
-    setStyle(next.style);
-    setTracing(next.tracing);
-    setFontSize(next.fontSize);
-    setLineHeight(next.lineHeight);
-    setPaper(next.paper);
-    setGuide(next.guide);
+    updateStyleSettings(settingsKey, {
+      style: next.style,
+      tracing: next.tracing,
+      fontSize: next.fontSize,
+      lineHeight: next.lineHeight,
+      paper: next.paper,
+      guide: next.guide,
+    });
     setExample(null);
   }
 
   return (
     <div>
-      <div className="mx-auto grid max-w-[1360px] grid-cols-1 items-start gap-7 px-4 lg:grid-cols-[340px_minmax(0,1fr)] lg:px-10">
+      <div className="mx-auto grid max-w-[1360px] grid-cols-1 items-start gap-7 px-4 lg:grid-cols-[380px_minmax(0,1fr)] lg:px-10">
         <form className="sticker no-print relative z-20 min-w-0 bg-white p-4">
           <p className="font-caption mb-3 inline-flex rounded-full border-[2.5px] border-ink px-3 py-1 text-lg text-ink">
             * No sign-up
@@ -134,7 +240,7 @@ export function WorksheetStudio({
                   type="button"
                   role="radio"
                   aria-checked={style === value}
-                  onClick={() => setStyle(value)}
+                  onClick={() => saveSettings({ style: value })}
                 >
                   {value === "print" ? "Print" : "Cursive"}
                 </button>
@@ -151,7 +257,7 @@ export function WorksheetStudio({
                   type="button"
                   role="radio"
                   aria-checked={tracing === value}
-                  onClick={() => setTracing(value)}
+                  onClick={() => saveSettings({ tracing: value })}
                 >
                   {value[0].toUpperCase() + value.slice(1)}
                 </button>
@@ -173,7 +279,7 @@ export function WorksheetStudio({
                   step={1}
                   value={fontSize}
                   onChange={(event) => {
-                    setFontSize(clampFontSize(event.target.valueAsNumber));
+                    saveSettings({ fontSize: clampFontSize(event.target.valueAsNumber) });
                   }}
                   className="number-step w-full min-w-0 bg-white px-3"
                 />
@@ -182,7 +288,7 @@ export function WorksheetStudio({
                     type="button"
                     className="flex flex-1 items-center justify-center text-xs leading-none font-extrabold"
                     aria-label="Increase font size"
-                    onClick={() => setFontSize((current) => clampFontSize(current + 1))}
+                    onClick={() => saveSettings({ fontSize: clampFontSize(fontSize + 1) })}
                   >
                     ▲
                   </button>
@@ -190,7 +296,7 @@ export function WorksheetStudio({
                     type="button"
                     className="flex flex-1 items-center justify-center border-t-[2.5px] border-ink text-xs leading-none font-extrabold"
                     aria-label="Decrease font size"
-                    onClick={() => setFontSize((current) => clampFontSize(current - 1))}
+                    onClick={() => saveSettings({ fontSize: clampFontSize(fontSize - 1) })}
                   >
                     ▼
                   </button>
@@ -207,7 +313,7 @@ export function WorksheetStudio({
                 value={lineHeight}
                 onChange={(event) => {
                   const next = Number(event.target.value);
-                  if (Number.isFinite(next)) setLineHeight(next);
+                  if (Number.isFinite(next)) saveSettings({ lineHeight: next });
                 }}
                 className="min-h-11 rounded-xl border-[2.5px] border-ink px-3"
               />
@@ -229,7 +335,7 @@ export function WorksheetStudio({
                   type="button"
                   role="radio"
                   aria-checked={paper === value}
-                  onClick={() => setPaper(value)}
+                  onClick={() => saveSettings({ paper: value })}
                 >
                   {paperLabel(value)}
                 </button>
@@ -244,7 +350,7 @@ export function WorksheetStudio({
                 type="button"
                 role="radio"
                 aria-checked={guide === "baseline"}
-                onClick={() => setGuide("baseline")}
+                onClick={() => saveSettings({ guide: "baseline" })}
               >
                 Baseline
               </button>
@@ -252,7 +358,7 @@ export function WorksheetStudio({
                 type="button"
                 role="radio"
                 aria-checked={guide === "four-line"}
-                onClick={() => setGuide("four-line")}
+                onClick={() => saveSettings({ guide: "four-line" })}
               >
                 <span className="sm:hidden">Four-line</span>
                 <span className="hidden sm:inline">Four-line staff</span>
