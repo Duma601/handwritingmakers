@@ -50,10 +50,14 @@ export default function HomePage() {
           <h1 className="mt-2 font-display text-3xl text-ink sm:text-4xl">
             Handwriting Worksheets
           </h1>
-          <p className="font-display mt-2 text-4xl leading-none text-ink sm:text-6xl">
+          <p className="font-display mt-2 text-[clamp(2rem,4.2vw,3.75rem)] leading-none font-bold text-ink">
             <span className="block">Trace it. Then</span>
-            <span className="mt-1 block">
-              try it <span className="bg-sun px-1">yourself.</span>
+            <span className="relative mt-1 inline-block px-[0.15em] whitespace-nowrap">
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 top-[0.22em] h-[0.56em] rounded-full bg-sun"
+              />
+              <span className="relative">try it yourself.</span>
             </span>
           </p>
           <p className="mt-4 max-w-xl text-lg leading-8">
@@ -139,16 +143,16 @@ export default function HomePage() {
       </section>
 
       <div className="mx-auto max-w-[1180px] px-4 pb-16 lg:px-10">
-        <section className="sticker grid items-center gap-6 bg-coral p-6 text-white md:grid-cols-[minmax(0,1fr)_240px] md:p-8">
+        <section className="grid items-center gap-6 rounded-3xl border-[2.5px] border-ink bg-coral p-6 text-white shadow-[4px_4px_0_#1F2C38] md:grid-cols-[minmax(0,1fr)_280px] md:p-8">
           <div>
-            <h2 className="font-display text-4xl leading-none sm:text-5xl">
+            <h2 className="font-display text-4xl leading-none text-white sm:text-5xl">
               What should we practice today?
             </h2>
             <p className="mt-3 max-w-xl text-lg leading-8 text-white">
               Type a name, a spelling word, or a line from a bedtime book. We
               will build a printable sheet in about four seconds.
             </p>
-            <form action={paths.generator} method="get" className="mt-5 flex flex-wrap gap-3">
+            <form action={paths.generator} method="get" className="mt-5 flex flex-col gap-3 md:flex-row">
               <label className="sr-only" htmlFor="practice-text">
                 Practice text
               </label>
@@ -156,9 +160,9 @@ export default function HomePage() {
                 id="practice-text"
                 name="text"
                 placeholder="e.g. Mia, dinosaur, the, and, you..."
-                className="min-h-11 min-w-0 flex-1 rounded-full border-[2.5px] border-ink bg-white px-4 text-ink"
+                className="min-h-12 w-full rounded-full border-[2.5px] border-ink bg-white px-4 text-ink md:min-w-0 md:flex-1"
               />
-              <button type="submit" className="btn btn-sun">
+              <button type="submit" className="btn btn-sun w-full md:w-auto">
                 Make my sheet
               </button>
             </form>
@@ -169,9 +173,9 @@ export default function HomePage() {
           <Image
             src="/images/banner-mascot.webp"
             alt="Pencil mascot drawing a rainbow on a practice sheet"
-            width={315}
-            height={295}
-            className="mx-auto w-56"
+            width={363}
+            height={334}
+            className="mx-auto hidden h-auto w-full max-w-[240px] md:block"
           />
         </section>
 

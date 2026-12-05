@@ -24,6 +24,11 @@ function paperLabel(paper: PaperSize) {
   return paper === "a4" ? "A4" : "US Letter";
 }
 
+function clampFontSize(value: number) {
+  if (!Number.isFinite(value)) return 52;
+  return Math.min(72, Math.max(28, Math.round(value)));
+}
+
 const practiceSteps = [
   {
     n: "01",
@@ -155,20 +160,43 @@ export function WorksheetStudio({
           </div>
 
           <div className="mt-4 grid grid-cols-2 gap-3">
-            <label className="grid gap-1">
-              <span className="font-extrabold">Font size</span>
-              <input
-                type="number"
-                min={28}
-                max={72}
-                value={fontSize}
-                onChange={(event) => {
-                  const next = Number(event.target.value);
-                  if (Number.isFinite(next)) setFontSize(next);
-                }}
-                className="min-h-11 rounded-xl border-[2.5px] border-ink px-3"
-              />
-            </label>
+            <div className="grid gap-1">
+              <label className="font-extrabold" htmlFor="font-size">
+                Font size
+              </label>
+              <div className="flex min-h-11 overflow-hidden rounded-xl border-[2.5px] border-ink bg-white">
+                <input
+                  id="font-size"
+                  type="number"
+                  min={28}
+                  max={72}
+                  step={1}
+                  value={fontSize}
+                  onChange={(event) => {
+                    setFontSize(clampFontSize(event.target.valueAsNumber));
+                  }}
+                  className="number-step w-full min-w-0 bg-white px-3"
+                />
+                <span className="flex w-9 shrink-0 flex-col border-l-[2.5px] border-ink">
+                  <button
+                    type="button"
+                    className="flex flex-1 items-center justify-center text-xs leading-none font-extrabold"
+                    aria-label="Increase font size"
+                    onClick={() => setFontSize((current) => clampFontSize(current + 1))}
+                  >
+                    ▲
+                  </button>
+                  <button
+                    type="button"
+                    className="flex flex-1 items-center justify-center border-t-[2.5px] border-ink text-xs leading-none font-extrabold"
+                    aria-label="Decrease font size"
+                    onClick={() => setFontSize((current) => clampFontSize(current - 1))}
+                  >
+                    ▼
+                  </button>
+                </span>
+              </div>
+            </div>
             <label className="grid gap-1">
               <span className="font-extrabold">Line height</span>
               <input

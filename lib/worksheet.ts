@@ -35,6 +35,8 @@ export interface WorksheetInput {
 export interface GuideLine {
   id: string;
   y: number;
+  /** Middle staff lines are dashed. The top and bottom lines are solid. */
+  dashed: boolean;
 }
 
 export interface TracingPaint {
@@ -214,16 +216,25 @@ function buildGuideLines(
   fontSizePx: number,
   rowHeightPx: number,
 ): GuideLine[] {
-  const clampY = (y: number) => Math.min(rowHeightPx - 2, Math.max(2, Math.round(y)));
-  if (guide === "four-line") {
-    return [
-      { id: "top", y: clampY(baselinePx - fontSizePx * 0.78) },
-      { id: "mid", y: clampY(baselinePx - fontSizePx * 0.4) },
-      { id: "baseline", y: clampY(baselinePx) },
-      { id: "descender", y: clampY(baselinePx + fontSizePx * 0.28) },
-    ];
+  if (guide !== "four-line") {
+    return [{ id: "baseline", y: baselinePx, dashed: true }];
   }
-  return [{ id: "baseline", y: clampY(baselinePx) }];
+  // The writing baseline is the third line. The three bands share one gap,
+  // so a descender such as "y" sits in a band the same height as the others.
+  const preferred = fontSizePx * 0.32;
+  const roomAbove = baselinePx / 2;
+  const roomBelow = Math.max(0, rowHeightPx - baselinePx - 1);
+  // Round the shared gap first so the three bands stay the same height
+  // after each line's y is rounded to a tenth of a pixel.
+  const gap =
+    Math.round(Math.max(1, Math.min(preferred, roomAbove, roomBelow)) * 10) / 10;
+  const y = (value: number) => Math.round(value * 10) / 10;
+  return [
+    { id: "top", y: y(baselinePx - gap * 2), dashed: false },
+    { id: "mid", y: y(baselinePx - gap), dashed: true },
+    { id: "baseline", y: y(baselinePx), dashed: true },
+    { id: "descender", y: y(baselinePx + gap), dashed: false },
+  ];
 }
 
 /**

@@ -6,8 +6,9 @@ import type { WorksheetLayout } from "@/lib/worksheet";
  * Tracing uses three SVG layers rather than CSS text-stroke.
  * stroke-dasharray on SVG <text> follows the glyph outline in current
  * browsers. CSS -webkit-text-stroke cannot dash that contour, so a dashed
- * tracing line would collapse into a solid halo. Guide marks (one baseline,
- * or the four-line staff) are extra dashed lines in that same guide layer.
+ * tracing line would collapse into a solid halo. Guide marks sit in that
+ * same layer: one dashed baseline, or a four-line staff whose top and bottom
+ * lines are solid and whose two middle lines are dashed, with equal gaps.
  * The site name sits in the footer band, under the tracing.
  */
 export function WorksheetSheet({
@@ -54,8 +55,8 @@ export function WorksheetSheet({
                 x2={layout.contentWidthPx}
                 y2={guide.y}
                 stroke={paint.baselineStroke}
-                strokeWidth="1.25"
-                strokeDasharray={paint.baselineDasharray}
+                strokeWidth={guide.dashed ? 1.15 : 1.6}
+                strokeDasharray={guide.dashed ? paint.baselineDasharray : undefined}
               />
             ))}
             <text
