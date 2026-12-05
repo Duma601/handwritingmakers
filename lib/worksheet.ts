@@ -210,24 +210,33 @@ function guideOrDefault(guide: GuideMode | undefined): GuideMode {
   return guide === "four-line" ? "four-line" : "baseline";
 }
 
+// Ink height of x, v, and the other flat lowercase bodies, divided by the
+// font size. Measured in the browser from the loaded face at 200px:
+// Andika "v"/"x" ascent 99.6 and descent 0; Edu SA Hand "v"/"x" ascent
+// 108.2 and descent 0. Round letters overshoot that box by about one percent.
+const X_HEIGHT_RATIO = {
+  print: 99.6 / 200,
+  cursive: 108.2 / 200,
+} as const;
+
+function xHeightPx(fontSizePx: number, style: HandwritingStyle): number {
+  const ratio = style === "cursive" ? X_HEIGHT_RATIO.cursive : X_HEIGHT_RATIO.print;
+  return Math.round(fontSizePx * ratio * 10) / 10;
+}
+
 function buildGuideLines(
   guide: GuideMode,
   baselinePx: number,
   fontSizePx: number,
-  rowHeightPx: number,
+  style: HandwritingStyle,
 ): GuideLine[] {
   if (guide !== "four-line") {
     return [{ id: "baseline", y: baselinePx, dashed: true }];
   }
-  // The writing baseline is the third line. The three bands share one gap,
-  // so a descender such as "y" sits in a band the same height as the others.
-  const preferred = fontSizePx * 0.32;
-  const roomAbove = baselinePx / 2;
-  const roomBelow = Math.max(0, rowHeightPx - baselinePx - 1);
-  // Round the shared gap first so the three bands stay the same height
-  // after each line's y is rounded to a tenth of a pixel.
-  const gap =
-    Math.round(Math.max(1, Math.min(preferred, roomAbove, roomBelow)) * 10) / 10;
+  // The third line is the writing baseline. The middle band is the x-height,
+  // so a, e, o, u, r, and v fill that cell. The ascender and descender bands
+  // use that same height.
+  const gap = xHeightPx(fontSizePx, style);
   const y = (value: number) => Math.round(value * 10) / 10;
   return [
     { id: "top", y: y(baselinePx - gap * 2), dashed: false },
@@ -235,6 +244,21 @@ function buildGuideLines(
     { id: "baseline", y: y(baselinePx), dashed: true },
     { id: "descender", y: y(baselinePx + gap), dashed: false },
   ];
+}
+
+function placeBaseline(
+  rowHeightPx: number,
+  fontSizePx: number,
+  style: HandwritingStyle,
+  guide: GuideMode,
+): number {
+  let baselinePx = Math.round(rowHeightPx * 0.7);
+  if (guide !== "four-line") return baselinePx;
+  const gap = xHeightPx(fontSizePx, style);
+  const min = Math.ceil(gap * 2);
+  const max = Math.floor(rowHeightPx - gap);
+  if (max >= min) baselinePx = Math.min(max, Math.max(min, baselinePx));
+  return baselinePx;
 }
 
 /**
@@ -250,7 +274,7 @@ export function buildWorksheetLayout(input: WorksheetInput): WorksheetLayout {
   const fontSizePx = clamp(input.fontSize, 28, 72, 52);
   const lineHeight = clamp(input.lineHeight, 1.6, 2.8, 2.1);
   const rowHeightPx = Math.round(fontSizePx * lineHeight);
-  const baselinePx = Math.round(rowHeightPx * 0.7);
+  const baselinePx = placeBaseline(rowHeightPx, fontSizePx, style, guide);
   const contentWidthPx = Math.round((spec.widthMm - SIDE_MM * 2) * PX_PER_MM);
   const contentHeightPx = Math.round(
     (spec.heightMm - TOP_MM - FOOTER_MM) * PX_PER_MM,
@@ -280,7 +304,7 @@ export function buildWorksheetLayout(input: WorksheetInput): WorksheetLayout {
     style,
     tracing,
     guide,
-    guideLines: buildGuideLines(guide, baselinePx, fontSizePx, rowHeightPx),
+    guideLines: buildGuideLines(guide, baselinePx, fontSizePx, style),
     paint: tracingPaint(tracing),
     paper,
     pageSize: spec.pageSize,

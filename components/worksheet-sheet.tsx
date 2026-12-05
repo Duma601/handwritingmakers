@@ -8,7 +8,8 @@ import type { WorksheetLayout } from "@/lib/worksheet";
  * browsers. CSS -webkit-text-stroke cannot dash that contour, so a dashed
  * tracing line would collapse into a solid halo. Guide marks sit in that
  * same layer: one dashed baseline, or a four-line staff whose top and bottom
- * lines are solid and whose two middle lines are dashed, with equal gaps.
+ * lines are solid and whose two middle lines are dashed. The middle band is
+ * the font's x-height, and the other two bands match it.
  * The site name sits in the footer band, under the tracing.
  */
 export function WorksheetSheet({

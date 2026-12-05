@@ -173,8 +173,8 @@ export default function HomePage() {
           <Image
             src="/images/banner-mascot.webp"
             alt="Pencil mascot drawing a rainbow on a practice sheet"
-            width={363}
-            height={334}
+            width={393}
+            height={336}
             className="mx-auto hidden h-auto w-full max-w-[240px] md:block"
           />
         </section>

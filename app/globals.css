@@ -129,17 +129,27 @@ details summary::-webkit-details-marker {
   display: none;
 }
 
+.faq-chevron {
+  display: inline-flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
 .faq-chevron::after {
   content: "";
-  width: 0.55rem;
-  height: 0.55rem;
+  display: block;
+  width: 0.6rem;
+  height: 0.6rem;
   border-right: 2.5px solid var(--color-ink);
   border-bottom: 2.5px solid var(--color-ink);
-  transform: rotate(45deg);
+  transform: translateY(-0.15rem) rotate(45deg);
 }
 
 details[open] .faq-chevron::after {
-  transform: rotate(-135deg) translate(-2px, -2px);
+  transform: translateY(0.15rem) rotate(-135deg);
 }
 
 @page letter-sheet {
