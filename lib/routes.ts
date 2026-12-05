@@ -18,15 +18,11 @@ export const paths = {
   terms: "/terms/",
 } as const;
 
-export const publicPaths = [
+/** The six official pages. Category placeholders stay out of the sitemap. */
+export const officialPaths = [
   paths.home,
   paths.generator,
   paths.nameTracing,
-  paths.letters,
-  paths.numbers,
-  paths.sightWords,
-  paths.cursive,
-  paths.byGrade,
   paths.about,
   paths.privacy,
   paths.terms,

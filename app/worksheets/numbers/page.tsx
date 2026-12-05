@@ -1,21 +1,21 @@
 import type { Metadata } from "next";
-import { StubPage } from "@/components/stub-page";
+import { ComingSoon } from "@/components/coming-soon";
 import { absoluteUrl, paths } from "@/lib/routes";
 
 export const metadata: Metadata = {
-  title: "Number Handwriting Worksheets",
+  title: "Number tracing worksheets — Coming soon",
   description:
-    "Number tracing worksheets are coming soon, for digits from 0 through 9.",
+    "Number tracing worksheets are coming soon. Make a custom page in the handwriting worksheet generator.",
   alternates: { canonical: absoluteUrl(paths.numbers) },
+  robots: { index: false, follow: true },
 };
 
 export default function NumberWorksheetsPage() {
   return (
-    <StubPage title="Number Handwriting Worksheets">
-      <p>
-        Number tracing worksheets are coming soon. This page will collect
-        printable practice for the digits 0 through 9.
-      </p>
-    </StubPage>
+    <ComingSoon
+      kicker="coming soon"
+      title="Number tracing worksheets"
+      body="Prepared number sheets for this set are on the way. Meanwhile, make a custom printable page in the handwriting worksheet generator — type digits or a short line, then print at A4 or US Letter."
+    />
   );
 }

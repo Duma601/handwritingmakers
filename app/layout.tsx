@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { andika, eduSa } from "@/lib/fonts";
+import { andika, caveat, eduSa, fredoka, nunito } from "@/lib/fonts";
 import { HOME_DESCRIPTION, HOME_TITLE } from "@/lib/home-copy";
 import "./globals.css";
 
@@ -19,11 +19,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${andika.variable} ${eduSa.variable} h-full`}
+      className={`${fredoka.variable} ${nunito.variable} ${caveat.variable} ${andika.variable} ${eduSa.variable} h-full`}
     >
-      <body className="flex min-h-full flex-col bg-white text-neutral-950">
+      <body className="flex min-h-full flex-col text-ink">
         <SiteHeader />
-        <main className="flex-1">{children}</main>
+        <main className="w-full min-w-0 flex-1">{children}</main>
         <SiteFooter />
       </body>
     </html>

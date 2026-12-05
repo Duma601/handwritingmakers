@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import {
-  HOME_DESCRIPTION,
-  HOME_TITLE,
-  articleSections,
-  categories,
-  homeFaqs,
-  type ArticlePart,
-} from "@/lib/home-copy";
+import { FaqList, faqJsonLd } from "@/components/faq-list";
+import { WeeklySheets } from "@/components/weekly-sheets";
+import { HOME_DESCRIPTION, HOME_TITLE, packs } from "@/lib/home-copy";
 import { absoluteUrl, paths } from "@/lib/routes";
 
 export const metadata: Metadata = {
@@ -16,124 +12,178 @@ export const metadata: Metadata = {
   alternates: { canonical: absoluteUrl(paths.home) },
 };
 
-function ArticleText({ parts }: { parts: ArticlePart[] }) {
-  return (
-    <p>
-      {parts.map((part, index) =>
-        "href" in part ? (
-          <Link key={index} href={part.href} className="underline">
-            {part.text}
-          </Link>
-        ) : (
-          <span key={index}>{part.text}</span>
-        ),
-      )}
-    </p>
-  );
-}
+const steps = [
+  {
+    n: "1",
+    tone: "bg-coral text-white",
+    title: "Type your text",
+    body: "Letters, words, or a short sentence.",
+  },
+  {
+    n: "2",
+    tone: "bg-sky text-ink",
+    title: "Set the style",
+    body: "Print or cursive; dashed, outline, or solid, paper size and guide lines.",
+  },
+  {
+    n: "3",
+    tone: "bg-mint text-ink",
+    title: "Preview and print",
+    body: "Check the live preview, then print at 100% on A4 or US Letter.",
+  },
+];
 
 export default function HomePage() {
-  const faqLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: homeFaqs.map((item) => ({
-      "@type": "Question",
-      name: item.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: item.answer,
-      },
-    })),
-  };
-
   return (
-    <article className="mx-auto max-w-3xl px-4 py-10">
+    <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(faqLd).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(faqJsonLd()).replace(/</g, "\\u003c"),
         }}
       />
-      <header className="max-w-2xl">
-        <h1 className="text-4xl font-semibold tracking-tight text-neutral-950">
-          Handwriting Worksheets
-        </h1>
-        <p className="mt-4 text-lg leading-8 text-neutral-800">
-          Printable tracing sheets for letters, numbers, sight words, and
-          cursive. Each page is already sized for A4 or US Letter.
-        </p>
-        <p className="mt-6">
-          <Link
-            href={paths.generator}
-            className="inline-block bg-neutral-950 px-4 py-3 text-white"
-          >
-            Free handwriting worksheet generator
-          </Link>
-        </p>
-        <p className="mt-3">
-          <Link href={paths.nameTracing} className="underline">
-            Name tracing generator
-          </Link>
-        </p>
-      </header>
+      <section className="mx-auto grid max-w-[1180px] grid-cols-[minmax(0,1fr)_108px] items-center gap-3 px-4 py-8 sm:grid-cols-[minmax(0,1fr)_200px] sm:gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-8 lg:px-10 lg:py-14">
+        <div>
+          <p className="font-caption inline-flex rounded-full border-[2.5px] border-ink px-3 py-1 text-xl text-coral">
+            * Free forever · No sign-up needed
+          </p>
+          <h1 className="mt-2 font-display text-3xl text-ink sm:text-4xl">
+            Handwriting Worksheets
+          </h1>
+          <p className="font-display mt-2 text-4xl leading-none text-ink sm:text-6xl">
+            <span className="block">Trace it. Then</span>
+            <span className="mt-1 block">
+              try it <span className="bg-sun px-1">yourself.</span>
+            </span>
+          </p>
+          <p className="mt-4 max-w-xl text-lg leading-8">
+            Printable handwriting sheets for ages 4–12 — letters, numbers, sight
+            words and cursive. Pick a pack, print one page, and give a kid ten
+            happy minutes.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href={paths.generator} className="btn btn-coral">
+              Make a handwriting worksheet
+            </Link>
+            <Link href={paths.nameTracing} className="btn btn-ghost">
+              Make a name sheet
+            </Link>
+          </div>
+          <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm font-extrabold">
+            <li className="inline-flex items-center gap-2">
+              <span className="h-2.5 w-2.5 rounded-full bg-mint" aria-hidden="true" />
+              Free forever · no account
+            </li>
+            <li className="inline-flex items-center gap-2">
+              <span className="h-2.5 w-2.5 rounded-full bg-mint" aria-hidden="true" />
+              Prints at 100% on A4 &amp; US Letter
+            </li>
+          </ul>
+        </div>
+        <Image
+          src="/images/hero-mascot.webp"
+          alt="Pencil mascot waving beside letter and name tracing cards"
+          width={720}
+          height={720}
+          priority
+          className="mx-auto w-full max-w-md"
+        />
+      </section>
 
-      <section className="mt-10" aria-labelledby="worksheet-types">
-        <h2
-          id="worksheet-types"
-          className="text-xl font-semibold text-neutral-950"
-        >
-          Worksheet types
-        </h2>
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-          {categories.map((category) => (
-            <li key={category.href}>
-              <Link
-                href={category.href}
-                className="block h-full border border-neutral-300 p-4"
-              >
-                <span className="font-medium text-neutral-950">
-                  {category.label}
+      <section className="mx-auto max-w-[1180px] px-4 py-6 lg:px-10">
+        <p className="font-caption text-2xl text-coral">start here</p>
+        <h2 className="font-display text-4xl text-ink sm:text-5xl">Pick a pack</h2>
+        <p className="mt-2 max-w-2xl text-lg">
+          Four choices, sorted the way kids actually learn. Every page is one
+          skill, one sheet.
+        </p>
+        <ul className="mt-6 grid gap-4 lg:grid-cols-4">
+          {packs.map((pack) => (
+            <li key={pack.href}>
+              <Link href={pack.href} className="sticker relative block h-full bg-white p-4">
+                <span className="font-caption absolute top-3 right-3 -rotate-6 text-xl text-coral">
+                  coming soon
                 </span>
-                <span className="mt-1 block text-sm leading-6 text-neutral-700">
-                  {category.detail}
+                <span
+                  className={`inline-flex h-14 w-14 items-center justify-center rounded-2xl border-[2.5px] border-ink font-display text-lg ${pack.tone}`}
+                >
+                  {pack.kicker}
                 </span>
+                <span className="mt-4 block font-display text-2xl">{pack.title}</span>
+                <span className="mt-1 block pr-6 text-sm leading-6">{pack.detail}</span>
               </Link>
             </li>
           ))}
         </ul>
       </section>
 
-      <div className="mt-12 max-w-2xl space-y-10 text-base leading-7 text-neutral-800">
-        {articleSections.map((section) => (
-          <section key={section.heading} className="space-y-4">
-            <h2 className="text-xl font-semibold text-neutral-950">
-              {section.heading}
-            </h2>
-            {section.paragraphs.map((paragraph, index) => (
-              <ArticleText key={index} parts={paragraph} />
-            ))}
-          </section>
-        ))}
-      </div>
+      <WeeklySheets />
 
-      <section className="mt-12 max-w-2xl" aria-labelledby="faq-heading">
-        <h2
-          id="faq-heading"
-          className="text-xl font-semibold text-neutral-950"
-        >
-          Questions
-        </h2>
-        <dl className="mt-4 space-y-6">
-          {homeFaqs.map((item) => (
-            <div key={item.question}>
-              <dt>
-                <h3 className="font-medium text-neutral-950">{item.question}</h3>
-              </dt>
-              <dd className="mt-1 leading-7 text-neutral-800">{item.answer}</dd>
-            </div>
+      <section className="mx-auto max-w-[900px] px-4 py-14 text-center lg:px-10">
+        <p className="font-caption text-2xl text-coral">easy as 1 · 2 · 3</p>
+        <h2 className="font-display text-4xl text-ink sm:text-5xl">How it works</h2>
+        <p className="mt-2 text-lg">Three taps and a printer. That is the whole ritual.</p>
+        <ol className="mt-8 grid gap-6 sm:grid-cols-3">
+          {steps.map((step) => (
+            <li key={step.n}>
+              <span
+                className={`inline-flex h-12 w-12 items-center justify-center rounded-full border-[2.5px] border-ink font-display text-xl shadow-[3px_3px_0_#1F2C38] ${step.tone}`}
+              >
+                {step.n}
+              </span>
+              <h3 className="mt-3 font-display text-2xl">{step.title}</h3>
+              <p className="mt-1 leading-7">{step.body}</p>
+            </li>
           ))}
-        </dl>
+        </ol>
       </section>
-    </article>
+
+      <div className="mx-auto max-w-[1180px] px-4 pb-16 lg:px-10">
+        <section className="sticker grid items-center gap-6 bg-coral p-6 text-white md:grid-cols-[minmax(0,1fr)_240px] md:p-8">
+          <div>
+            <h2 className="font-display text-4xl leading-none sm:text-5xl">
+              What should we practice today?
+            </h2>
+            <p className="mt-3 max-w-xl text-lg leading-8 text-white">
+              Type a name, a spelling word, or a line from a bedtime book. We
+              will build a printable sheet in about four seconds.
+            </p>
+            <form action={paths.generator} method="get" className="mt-5 flex flex-wrap gap-3">
+              <label className="sr-only" htmlFor="practice-text">
+                Practice text
+              </label>
+              <input
+                id="practice-text"
+                name="text"
+                placeholder="e.g. Mia, dinosaur, the, and, you..."
+                className="min-h-11 min-w-0 flex-1 rounded-full border-[2.5px] border-ink bg-white px-4 text-ink"
+              />
+              <button type="submit" className="btn btn-sun">
+                Make my sheet
+              </button>
+            </form>
+            <p className="mt-3 text-sm font-extrabold text-white">
+              No account. Just a page and a pencil.
+            </p>
+          </div>
+          <Image
+            src="/images/banner-mascot.webp"
+            alt="Pencil mascot drawing a rainbow on a practice sheet"
+            width={315}
+            height={295}
+            className="mx-auto w-56"
+          />
+        </section>
+
+        <section className="mt-10" aria-labelledby="faq-heading">
+          <h2 id="faq-heading" className="text-center font-display text-4xl text-ink sm:text-5xl">
+            Questions
+          </h2>
+          <div className="mt-6">
+            <FaqList />
+          </div>
+        </section>
+      </div>
+    </div>
   );
 }

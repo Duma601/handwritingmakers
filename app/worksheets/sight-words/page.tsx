@@ -1,21 +1,21 @@
 import type { Metadata } from "next";
-import { StubPage } from "@/components/stub-page";
+import { ComingSoon } from "@/components/coming-soon";
 import { absoluteUrl, paths } from "@/lib/routes";
 
 export const metadata: Metadata = {
-  title: "Sight Word Worksheets",
+  title: "Sight word worksheets — Coming soon",
   description:
-    "Sight word handwriting worksheets are coming soon, for words a child can already read.",
+    "Sight word worksheets are coming soon. Make a custom page in the handwriting worksheet generator.",
   alternates: { canonical: absoluteUrl(paths.sightWords) },
+  robots: { index: false, follow: true },
 };
 
 export default function SightWordWorksheetsPage() {
   return (
-    <StubPage title="Sight Word Worksheets">
-      <p>
-        Sight word worksheets are coming soon. This page will collect tracing
-        lines for words the reader already knows.
-      </p>
-    </StubPage>
+    <ComingSoon
+      kicker="coming soon"
+      title="Sight word worksheets"
+      body="Prepared sight word sheets for this set are on the way. Meanwhile, make a custom printable page in the handwriting worksheet generator — type words the reader already knows, then print at A4 or US Letter."
+    />
   );
 }

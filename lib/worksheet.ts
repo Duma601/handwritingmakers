@@ -15,6 +15,7 @@ export const DEFAULT_WATERMARK_SWITCH: WatermarkSwitch = {
 export type HandwritingStyle = "print" | "cursive";
 export type TracingMode = "dashed" | "outline" | "solid";
 export type PaperSize = "letter" | "a4";
+export type GuideMode = "baseline" | "four-line";
 
 export interface WorksheetInput {
   text: string;
@@ -25,8 +26,15 @@ export interface WorksheetInput {
   /** Unitless multiplier. Row height is fontSize × lineHeight. */
   lineHeight: number;
   paper: PaperSize;
+  /** Baseline is one dashed line. Four-line adds top, mid, and descender. */
+  guide?: GuideMode;
   /** Omit to keep the watermark on. */
   watermark?: boolean;
+}
+
+export interface GuideLine {
+  id: string;
+  y: number;
 }
 
 export interface TracingPaint {
@@ -48,12 +56,16 @@ export interface WorksheetLine {
 export interface WorksheetLayout {
   style: HandwritingStyle;
   tracing: TracingMode;
+  guide: GuideMode;
+  guideLines: GuideLine[];
   paint: TracingPaint;
   paper: PaperSize;
   /** Value for the CSS @page size descriptor: "letter" or "A4". */
   pageSize: "letter" | "A4";
   pageWidth: string;
   pageHeight: string;
+  pageWidthPx: number;
+  pageHeightPx: number;
   fontSizePx: number;
   lineHeight: number;
   rowHeightPx: number;
@@ -192,6 +204,28 @@ function paperOrDefault(paper: PaperSize): PaperSize {
   return paper === "a4" ? "a4" : "letter";
 }
 
+function guideOrDefault(guide: GuideMode | undefined): GuideMode {
+  return guide === "four-line" ? "four-line" : "baseline";
+}
+
+function buildGuideLines(
+  guide: GuideMode,
+  baselinePx: number,
+  fontSizePx: number,
+  rowHeightPx: number,
+): GuideLine[] {
+  const clampY = (y: number) => Math.min(rowHeightPx - 2, Math.max(2, Math.round(y)));
+  if (guide === "four-line") {
+    return [
+      { id: "top", y: clampY(baselinePx - fontSizePx * 0.78) },
+      { id: "mid", y: clampY(baselinePx - fontSizePx * 0.4) },
+      { id: "baseline", y: clampY(baselinePx) },
+      { id: "descender", y: clampY(baselinePx + fontSizePx * 0.28) },
+    ];
+  }
+  return [{ id: "baseline", y: clampY(baselinePx) }];
+}
+
 /**
  * Turn worksheet settings into geometry the sheet component can paint.
  * Components do not measure text themselves.
@@ -199,6 +233,7 @@ function paperOrDefault(paper: PaperSize): PaperSize {
 export function buildWorksheetLayout(input: WorksheetInput): WorksheetLayout {
   const style = styleOrDefault(input.style);
   const tracing = tracingOrDefault(input.tracing);
+  const guide = guideOrDefault(input.guide);
   const paper = paperOrDefault(input.paper);
   const spec = PAPERS[paper];
   const fontSizePx = clamp(input.fontSize, 28, 72, 52);
@@ -212,7 +247,19 @@ export function buildWorksheetLayout(input: WorksheetInput): WorksheetLayout {
   const maxChars = Math.max(4, Math.floor(contentWidthPx / (fontSizePx * 0.58)));
   const wrapped = wrapText(resolveText(input.text), maxChars);
   const maxLines = Math.max(1, Math.floor(contentHeightPx / rowHeightPx));
-  const lines = wrapped.slice(0, maxLines).map((text, index) => ({
+  // Repeat the wrapped text until the page is full. Overflow still reports
+  // how many source lines did not fit.
+  const lineTexts: string[] = [];
+  let omittedLineCount = 0;
+  if (wrapped.length > maxLines) {
+    lineTexts.push(...wrapped.slice(0, maxLines));
+    omittedLineCount = wrapped.length - maxLines;
+  } else {
+    while (lineTexts.length < maxLines) {
+      lineTexts.push(wrapped[lineTexts.length % wrapped.length]);
+    }
+  }
+  const lines = lineTexts.map((text, index) => ({
     id: `line-${index + 1}`,
     text,
   }));
@@ -221,11 +268,15 @@ export function buildWorksheetLayout(input: WorksheetInput): WorksheetLayout {
   return {
     style,
     tracing,
+    guide,
+    guideLines: buildGuideLines(guide, baselinePx, fontSizePx, rowHeightPx),
     paint: tracingPaint(tracing),
     paper,
     pageSize: spec.pageSize,
     pageWidth: spec.pageWidth,
     pageHeight: spec.pageHeight,
+    pageWidthPx: Math.round(spec.widthMm * PX_PER_MM),
+    pageHeightPx: Math.round(spec.heightMm * PX_PER_MM),
     fontSizePx,
     lineHeight,
     rowHeightPx,
@@ -237,7 +288,7 @@ export function buildWorksheetLayout(input: WorksheetInput): WorksheetLayout {
     footerHeight: `${FOOTER_MM}mm`,
     fontCssVariable: style === "cursive" ? "--font-edu-sa" : "--font-andika",
     lines,
-    omittedLineCount: Math.max(0, wrapped.length - lines.length),
+    omittedLineCount,
     watermark: {
       enabled: watermarkEnabled,
       text: WATERMARK_TEXT,
