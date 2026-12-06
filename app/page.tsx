@@ -95,11 +95,11 @@ export default function HomePage() {
         />
       </section>
 
-      <section className="bg-ink py-8">
+      <section className="bg-cream py-8">
         <div className="mx-auto max-w-[1180px] px-4 lg:px-10">
-          <p className="font-caption text-2xl text-sun">start here</p>
-          <h2 className="font-display text-4xl text-white sm:text-5xl">Pick a pack</h2>
-          <p className="mt-2 max-w-2xl text-lg text-white">
+          <p className="font-caption text-2xl text-coral">start here</p>
+          <h2 className="font-display text-4xl text-ink sm:text-5xl">Pick a pack</h2>
+          <p className="mt-2 max-w-2xl text-lg text-ink">
             Four choices, sorted the way kids actually learn. Every page is one
             skill, one sheet.
           </p>
@@ -157,7 +157,7 @@ export default function HomePage() {
       </section>
 
       <div className="mx-auto max-w-[1180px] px-4 lg:px-10">
-        <section className="grid items-center gap-6 rounded-3xl border-[2.5px] border-ink bg-coral p-6 text-white shadow-[4px_4px_0_#1F2C38] md:grid-cols-[minmax(0,1fr)_280px] md:p-8">
+        <section className="grid items-start gap-6 rounded-3xl border-[2.5px] border-ink bg-coral p-6 text-white shadow-[4px_4px_0_#1F2C38] md:grid-cols-[minmax(0,1fr)_280px] md:p-8">
           <div>
             <h2 className="font-display text-4xl leading-none text-white sm:text-5xl">
               What should we practice today?

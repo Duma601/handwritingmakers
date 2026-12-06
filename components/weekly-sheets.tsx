@@ -48,19 +48,21 @@ export function WeeklySheets() {
                   sheetId={`thumb-${sheet.id}`}
                 />
               </div>
-              <div className="no-print mt-4 flex flex-wrap items-center gap-2">
-                <div className="segment" role="group" aria-label={`${sheet.title} paper size`}>
-                  <a
-                    href={`/pdf/${pdfName[sheet.id]}-letter.pdf`}
-                    download
-                    aria-current="true"
-                  >
-                    US Letter
-                  </a>
-                  <a href={`/pdf/${pdfName[sheet.id]}-a4.pdf`} download>
-                    A4
-                  </a>
-                </div>
+              <div className="no-print mt-4 flex flex-wrap gap-2">
+                <a
+                  className="btn btn-sun"
+                  href={`/pdf/${pdfName[sheet.id]}-letter.pdf`}
+                  download
+                >
+                  US Letter
+                </a>
+                <a
+                  className="btn btn-ghost"
+                  href={`/pdf/${pdfName[sheet.id]}-a4.pdf`}
+                  download
+                >
+                  A4
+                </a>
                 <button
                   type="button"
                   className="btn btn-sun"

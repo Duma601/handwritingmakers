@@ -107,24 +107,7 @@ h3,
   font-weight: 800;
 }
 
-.segment a {
-  display: inline-flex;
-  min-height: 44px;
-  min-width: 0;
-  flex: 1 0 auto;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  padding: 0.35rem 0.85rem;
-  font-size: 0.875rem;
-  font-weight: 800;
-  text-align: center;
-  text-decoration: none;
-  color: var(--color-ink);
-}
-
-.segment button[aria-checked="true"],
-.segment a[aria-current="true"] {
+.segment button[aria-checked="true"] {
   background: var(--color-ink);
   color: #fff;
 }
