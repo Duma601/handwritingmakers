@@ -1,11 +1,13 @@
 import { homeFaqs } from "@/lib/home-copy";
 import { absoluteUrl } from "@/lib/routes";
 
-export function faqJsonLd() {
+export function faqJsonLd(
+  items: readonly { question: string; answer: string }[] = homeFaqs,
+) {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: homeFaqs.map((item) => ({
+    mainEntity: items.map((item) => ({
       "@type": "Question",
       name: item.question,
       acceptedAnswer: {
