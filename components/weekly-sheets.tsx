@@ -36,7 +36,7 @@ export function WeeklySheets() {
       <div className="mx-auto max-w-[1180px] px-4 lg:px-10">
         <p className="font-caption text-2xl text-coral">fresh off the printer</p>
         <h2 className="font-display text-4xl text-ink sm:text-5xl">
-          This week&apos;s free sheets
+          This week&apos;s free handwriting worksheets
         </h2>
         <ul className="mt-6 grid gap-4 lg:grid-cols-3">
           {sheets.map((sheet) => (

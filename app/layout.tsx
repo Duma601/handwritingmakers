@@ -13,6 +13,19 @@ export const metadata: Metadata = {
   },
   description: HOME_DESCRIPTION,
   robots: { index: true, follow: true },
+  openGraph: {
+    type: "website",
+    siteName: "Handwriting Makers",
+    locale: "en_US",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    url: "https://handwritingmakers.com/",
+  },
+  twitter: {
+    card: "summary",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
