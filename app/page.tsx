@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { FaqList, faqJsonLd } from "@/components/faq-list";
+import { HomePractice } from "@/components/home-practice";
 import { WeeklySheets } from "@/components/weekly-sheets";
 import { HOME_DESCRIPTION, HOME_TITLE, packs } from "@/lib/home-copy";
 import { absoluteUrl, paths } from "@/lib/routes";
@@ -102,9 +103,10 @@ export default function HomePage() {
           skill, one sheet.
         </p>
         <ul className="mt-6 grid gap-4 lg:grid-cols-4">
-          {packs.map((pack) => (
-            <li key={pack.href}>
-              <Link href={pack.href} className="sticker relative block h-full bg-white p-4">
+          {packs.map((pack) => {
+            const className = "sticker relative block h-full bg-white p-4";
+            const body = (
+              <>
                 <span className="font-caption absolute top-3 right-3 -rotate-6 text-xl text-coral">
                   coming soon
                 </span>
@@ -115,13 +117,23 @@ export default function HomePage() {
                 </span>
                 <span className="mt-4 block font-display text-2xl">{pack.title}</span>
                 <span className="mt-1 block pr-6 text-sm leading-6">{pack.detail}</span>
-              </Link>
-            </li>
-          ))}
+              </>
+            );
+            const linked = pack.href === paths.letters || pack.href === paths.cursive;
+            return (
+              <li key={pack.href}>
+                {linked ? (
+                  <Link href={pack.href} className={className}>
+                    {body}
+                  </Link>
+                ) : (
+                  <span className={className}>{body}</span>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </section>
-
-      <WeeklySheets />
 
       <section className="mx-auto max-w-[900px] px-4 py-14 text-center lg:px-10">
         <p className="font-caption text-2xl text-coral">easy as 1 · 2 · 3</p>
@@ -142,7 +154,7 @@ export default function HomePage() {
         </ol>
       </section>
 
-      <div className="mx-auto max-w-[1180px] px-4 pb-16 lg:px-10">
+      <div className="mx-auto max-w-[1180px] px-4 lg:px-10">
         <section className="grid items-center gap-6 rounded-3xl border-[2.5px] border-ink bg-coral p-6 text-white shadow-[4px_4px_0_#1F2C38] md:grid-cols-[minmax(0,1fr)_280px] md:p-8">
           <div>
             <h2 className="font-display text-4xl leading-none text-white sm:text-5xl">
@@ -152,20 +164,7 @@ export default function HomePage() {
               Type a name, a spelling word, or a line from a bedtime book. We
               will build a printable sheet in about four seconds.
             </p>
-            <form action={paths.generator} method="get" className="mt-5 flex flex-col gap-3 md:flex-row">
-              <label className="sr-only" htmlFor="practice-text">
-                Practice text
-              </label>
-              <input
-                id="practice-text"
-                name="text"
-                placeholder="e.g. Mia, dinosaur, the, and, you..."
-                className="min-h-12 w-full rounded-full border-[2.5px] border-ink bg-white px-4 text-ink md:min-w-0 md:flex-1"
-              />
-              <button type="submit" className="btn btn-sun w-full md:w-auto">
-                Make my sheet
-              </button>
-            </form>
+            <HomePractice />
             <p className="mt-3 text-sm font-extrabold text-white">
               No account. Just a page and a pencil.
             </p>
@@ -178,7 +177,13 @@ export default function HomePage() {
             className="mx-auto hidden h-auto w-full max-w-[240px] md:block"
           />
         </section>
+      </div>
 
+      <div className="mt-10">
+        <WeeklySheets />
+      </div>
+
+      <div className="mx-auto max-w-[1180px] px-4 pb-16 lg:px-10">
         <section className="mt-10" aria-labelledby="faq-heading">
           <h2 id="faq-heading" className="text-center font-display text-4xl text-ink sm:text-5xl">
             Questions
