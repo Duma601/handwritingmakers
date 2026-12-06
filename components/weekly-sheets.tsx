@@ -9,6 +9,12 @@ import { printSheet } from "@/lib/print-sheet";
 import { paths } from "@/lib/routes";
 import { buildWorksheetLayout } from "@/lib/worksheet";
 
+const pdfName = {
+  sentence: "sentence-sheet",
+  numbers: "number-sheet",
+  letters: "letter-sheet",
+} as const;
+
 export function WeeklySheets() {
   const [openId, setOpenId] = useState<string | null>(null);
   const sheets = weeklySheets.map((sheet) => ({
@@ -43,6 +49,20 @@ export function WeeklySheets() {
                 />
               </div>
               <div className="no-print mt-4 flex flex-wrap gap-2">
+                <a
+                  className="btn btn-ghost"
+                  href={`/pdf/${pdfName[sheet.id]}-letter.pdf`}
+                  download
+                >
+                  US Letter
+                </a>
+                <a
+                  className="btn btn-ghost"
+                  href={`/pdf/${pdfName[sheet.id]}-a4.pdf`}
+                  download
+                >
+                  A4
+                </a>
                 <button
                   type="button"
                   className="btn btn-sun"

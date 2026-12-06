@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "export:pdfs": "npx --yes tsx scripts/export-free-sheets.mts"
   },
   "dependencies": {
     "next": "16.4.6",
