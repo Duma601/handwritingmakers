@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import { LegalShell } from "@/components/legal-shell";
-import { absoluteUrl, paths } from "@/lib/routes";
+import { pageMetadata } from "@/lib/metadata";
+import { paths } from "@/lib/routes";
 
 const title = "About — Handwriting Makers";
 const description =
   "About Handwriting Makers, free printable handwriting and tracing sheets for home and classroom.";
 
-export const metadata: Metadata = {
-  title: { absolute: title },
+export const metadata: Metadata = pageMetadata({
+  title,
   description,
-  alternates: { canonical: absoluteUrl(paths.about) },
-};
+  path: paths.about,
+});
 
 export default function AboutPage() {
   return (
@@ -24,8 +25,8 @@ export default function AboutPage() {
         or any custom text on A4 or US Letter paper.
       </p>
       <p>
-        Category packs linked from the home page are coming soon. No account is
-        required.
+        Letter and cursive packs are ready to print. Number and sight-word packs
+        are still on the way. No account is required.
       </p>
     </LegalShell>
   );

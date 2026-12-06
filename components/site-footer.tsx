@@ -14,15 +14,21 @@ export function SiteFooter() {
           </Link>
           <p className="font-caption text-xl text-coral">Made with crayons</p>
         </div>
-        <nav className="flex gap-4 text-sm font-extrabold">
+        <nav className="flex flex-wrap gap-4 text-sm font-extrabold">
           <Link href={paths.about} className="underline">
             About
+          </Link>
+          <Link href={paths.contact} className="underline">
+            Contact
           </Link>
           <Link href={paths.privacy} className="underline">
             Privacy
           </Link>
           <Link href={paths.terms} className="underline">
             Terms
+          </Link>
+          <Link href={paths.disclaimer} className="underline">
+            Disclaimer
           </Link>
         </nav>
       </div>

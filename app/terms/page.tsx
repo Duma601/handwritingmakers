@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import { LegalShell } from "@/components/legal-shell";
-import { absoluteUrl, paths } from "@/lib/routes";
+import { pageMetadata } from "@/lib/metadata";
+import { paths } from "@/lib/routes";
 
 const title = "Terms of Use — Handwriting Makers";
 const description =
   "Terms of use for free handwriting worksheets from Handwriting Makers.";
 
-export const metadata: Metadata = {
-  title: { absolute: title },
+export const metadata: Metadata = pageMetadata({
+  title,
   description,
-  alternates: { canonical: absoluteUrl(paths.terms) },
-};
+  path: paths.terms,
+});
 
 export default function TermsPage() {
   return (

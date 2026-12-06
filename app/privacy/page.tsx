@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import { LegalShell } from "@/components/legal-shell";
-import { absoluteUrl, paths } from "@/lib/routes";
+import { pageMetadata } from "@/lib/metadata";
+import { paths } from "@/lib/routes";
 
 const title = "Privacy Policy — Handwriting Makers";
 const description =
   "Privacy policy for Handwriting Makers, including cookies and advertising.";
 
-export const metadata: Metadata = {
-  title: { absolute: title },
+export const metadata: Metadata = pageMetadata({
+  title,
   description,
-  alternates: { canonical: absoluteUrl(paths.privacy) },
-};
+  path: paths.privacy,
+});
 
 export default function PrivacyPage() {
   return (

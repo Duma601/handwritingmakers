@@ -14,18 +14,24 @@ export const paths = {
   cursive: "/worksheets/cursive/",
   byGrade: "/worksheets/by-grade/",
   about: "/about/",
+  contact: "/contact/",
   privacy: "/privacy/",
   terms: "/terms/",
+  disclaimer: "/disclaimer/",
 } as const;
 
-/** The six official pages. Category placeholders stay out of the sitemap. */
+/** Indexable pages. Number and sight-word placeholders stay out of the sitemap. */
 export const officialPaths = [
   paths.home,
   paths.generator,
   paths.nameTracing,
+  paths.letters,
+  paths.cursive,
   paths.about,
+  paths.contact,
   paths.privacy,
   paths.terms,
+  paths.disclaimer,
 ] as const;
 
 export function absoluteUrl(path: string): string {

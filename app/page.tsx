@@ -2,16 +2,18 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { FaqList, faqJsonLd } from "@/components/faq-list";
+import { HomeGuide } from "@/components/home-guide";
 import { HomePractice } from "@/components/home-practice";
 import { WeeklySheets } from "@/components/weekly-sheets";
 import { HOME_DESCRIPTION, HOME_TITLE, packs } from "@/lib/home-copy";
-import { absoluteUrl, paths } from "@/lib/routes";
+import { pageMetadata } from "@/lib/metadata";
+import { paths } from "@/lib/routes";
 
-export const metadata: Metadata = {
-  title: { absolute: HOME_TITLE },
+export const metadata: Metadata = pageMetadata({
+  title: HOME_TITLE,
   description: HOME_DESCRIPTION,
-  alternates: { canonical: absoluteUrl(paths.home) },
-};
+  path: paths.home,
+});
 
 const steps = [
   {
@@ -98,7 +100,9 @@ export default function HomePage() {
       <section className="bg-cream py-8">
         <div className="mx-auto max-w-[1180px] px-4 lg:px-10">
           <p className="font-caption text-2xl text-coral">start here</p>
-          <h2 className="font-display text-4xl text-ink sm:text-5xl">Pick a pack</h2>
+          <h2 className="font-display text-4xl text-ink sm:text-5xl">
+            Free handwriting worksheets, sorted by skill
+          </h2>
           <p className="mt-2 max-w-2xl text-lg text-ink">
             Four choices, sorted the way kids actually learn. Every page is one
             skill, one sheet.
@@ -106,11 +110,14 @@ export default function HomePage() {
           <ul className="mt-6 grid gap-4 lg:grid-cols-4">
           {packs.map((pack) => {
             const className = "sticker relative block h-full bg-white p-4";
+            const linked = pack.href === paths.letters || pack.href === paths.cursive;
             const body = (
               <>
-                <span className="font-caption absolute top-3 right-3 -rotate-6 text-xl text-coral">
-                  coming soon
-                </span>
+                {linked ? null : (
+                  <span className="font-caption absolute top-3 right-3 -rotate-6 text-xl text-coral">
+                    coming soon
+                  </span>
+                )}
                 <span
                   className={`inline-flex h-14 w-14 items-center justify-center rounded-2xl border-[2.5px] border-ink font-display text-lg ${pack.tone}`}
                 >
@@ -120,7 +127,6 @@ export default function HomePage() {
                 <span className="mt-1 block pr-6 text-sm leading-6">{pack.detail}</span>
               </>
             );
-            const linked = pack.href === paths.letters || pack.href === paths.cursive;
             return (
               <li key={pack.href}>
                 {linked ? (
@@ -160,7 +166,7 @@ export default function HomePage() {
         <section className="grid items-start gap-6 rounded-3xl border-[2.5px] border-ink bg-coral p-6 text-white shadow-[4px_4px_0_#1F2C38] md:grid-cols-[minmax(0,1fr)_280px] md:p-8">
           <div>
             <h2 className="font-display text-4xl leading-none text-white sm:text-5xl">
-              What should we practice today?
+              Make your own handwriting worksheets
             </h2>
             <p className="mt-3 max-w-xl text-lg leading-8 text-white">
               Type a name, a spelling word, or a line from a bedtime book. We
@@ -185,10 +191,14 @@ export default function HomePage() {
         <WeeklySheets />
       </div>
 
+      <div className="mx-auto max-w-[760px] px-4 py-14 lg:px-6">
+        <HomeGuide />
+      </div>
+
       <div className="mx-auto max-w-[1180px] px-4 pb-16 lg:px-10">
         <section className="mt-10" aria-labelledby="faq-heading">
           <h2 id="faq-heading" className="text-center font-display text-4xl text-ink sm:text-5xl">
-            Questions
+            Handwriting worksheets: common questions
           </h2>
           <div className="mt-6">
             <FaqList />
