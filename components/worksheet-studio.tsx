@@ -208,10 +208,13 @@ export function WorksheetStudio({
   return (
     <div>
       <div className="mx-auto grid max-w-[1360px] grid-cols-1 items-start gap-7 px-4 lg:grid-cols-[380px_minmax(0,1fr)] lg:px-10">
-        <form className="sticker no-print relative z-20 min-w-0 bg-white p-4">
-          <p className="font-caption mb-3 inline-flex rounded-full border-[2.5px] border-ink px-3 py-1 text-lg text-ink">
-            * No sign-up
-          </p>
+        <div className="min-w-0">
+          <div className="no-print mb-3 flex min-h-11 items-end">
+            <p className="font-caption inline-flex rounded-full border-[2.5px] border-ink px-3 py-1 text-lg text-ink">
+              * No sign-up
+            </p>
+          </div>
+          <form className="sticker no-print relative z-20 bg-white p-4">
           <label className="grid gap-1">
             <span className="font-extrabold">Text</span>
             <textarea
@@ -375,42 +378,30 @@ export function WorksheetStudio({
 
           <button
             type="button"
-            className="btn btn-ghost mt-4 w-full"
-            onClick={() => {
-              document.getElementById("live-preview")?.scrollIntoView({
-                behavior: "smooth",
-                block: "start",
-              });
-            }}
-          >
-            Preview
-          </button>
-          <p className="mt-1 text-center text-xs font-semibold text-ink/80">
-            Brings the live preview into view. Does not print.
-          </p>
-          <button
-            type="button"
-            className="btn btn-sun mt-3 w-full"
+            className="btn btn-sun mt-4 w-full"
             onClick={() => printSheet("live")}
           >
-            Download PDF
+            Print this sheet
           </button>
           <p className="mt-1 text-center text-xs font-semibold text-ink/80">
             Opens your browser print dialog.
           </p>
-        </form>
+          </form>
+        </div>
 
-        <section id="live-preview" className="sticker min-w-0 overflow-hidden bg-white">
-          <div className="no-print flex flex-col items-start gap-1 px-4 pt-3 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+        <div id="live-preview" className="min-w-0">
+          <div className="no-print mb-3 flex min-h-11 items-end justify-between gap-3">
             <p className="font-caption text-2xl text-coral">looks good?</p>
             <p className="text-sm font-extrabold">
               Live preview, {paperLabel(paper)}
             </p>
           </div>
-          <div className="p-3">
-            <ScaledSheet layout={layout} printSource sheetId="live" />
-          </div>
-        </section>
+          <section className="sticker overflow-hidden bg-white">
+            <div className="p-3">
+              <ScaledSheet layout={layout} printSource sheetId="live" />
+            </div>
+          </section>
+        </div>
       </div>
 
       {showSteps ? (
