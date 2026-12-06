@@ -6,13 +6,14 @@ import { HomeGuide } from "@/components/home-guide";
 import { HomePractice } from "@/components/home-practice";
 import { WeeklySheets } from "@/components/weekly-sheets";
 import { HOME_DESCRIPTION, HOME_TITLE, packs } from "@/lib/home-copy";
-import { pageMetadata } from "@/lib/metadata";
+import { pageMetadata, shareImagePath } from "@/lib/metadata";
 import { paths } from "@/lib/routes";
 
 export const metadata: Metadata = pageMetadata({
   title: HOME_TITLE,
   description: HOME_DESCRIPTION,
   path: paths.home,
+  image: shareImagePath,
 });
 
 const steps = [

@@ -3,10 +3,14 @@ import { faqJsonLd } from "@/lib/json-ld";
 
 export { faqJsonLd };
 
-export function FaqList() {
+export function FaqList({
+  items = homeFaqs,
+}: {
+  items?: readonly { question: string; answer: string }[];
+}) {
   return (
     <div className="space-y-3">
-      {homeFaqs.map((item, index) => (
+      {items.map((item, index) => (
         <details
           key={item.question}
           open={index === 0}

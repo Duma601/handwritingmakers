@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { FaqList } from "@/components/faq-list";
 import { WorksheetStudio } from "@/components/worksheet-studio";
 import { faqJsonLd, webAppJsonLd } from "@/lib/json-ld";
+import { shareImagePath } from "@/lib/metadata";
 import { absoluteUrl, paths } from "@/lib/routes";
 import { DEFAULT_WORKSHEET_TEXT } from "@/lib/worksheet";
 
@@ -14,6 +15,21 @@ export const metadata: Metadata = {
   title: { absolute: title },
   description,
   alternates: { canonical: absoluteUrl(paths.generator) },
+  openGraph: {
+    title,
+    description,
+    url: absoluteUrl(paths.generator),
+    siteName: "Handwriting Makers",
+    type: "website",
+    locale: "en_US",
+    images: [{ url: shareImagePath, width: 1200, height: 630, alt: title }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: [shareImagePath],
+  },
 };
 
 function startingText(raw: string | string[] | undefined) {
