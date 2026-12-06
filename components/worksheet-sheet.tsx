@@ -6,32 +6,30 @@ import type { WorksheetLayout } from "@/lib/worksheet";
  * Tracing uses three SVG layers rather than CSS text-stroke.
  * stroke-dasharray on SVG <text> follows the glyph outline in current
  * browsers. CSS -webkit-text-stroke cannot dash that contour, so a dashed
- * tracing line would collapse into a solid halo. The baseline is its own
- * dashed line, and the site name sits in the footer band under the lines.
+ * tracing line would collapse into a solid halo. Guide marks sit in that
+ * same layer: one dashed baseline, or a four-line staff whose top and bottom
+ * lines are solid and whose two middle lines are dashed. The middle band is
+ * the font's x-height, and the other two bands match it.
+ * The site name sits in the footer band, under the tracing.
  */
-export function WorksheetSheet({ layout }: { layout: WorksheetLayout }) {
+export function WorksheetSheet({
+  layout,
+  printSource = false,
+  sheetId = "live",
+}: {
+  layout: WorksheetLayout;
+  printSource?: boolean;
+  sheetId?: string;
+}) {
   const { paint } = layout;
-  const pageRule = `@page { size: ${layout.pageSize}; margin: 0; }
-@media print {
-  html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
-  .site-header, .site-footer, .no-print { display: none !important; }
-  main { margin: 0 !important; padding: 0 !important; }
-  .worksheet-scroll { overflow: visible !important; }
-  .worksheet-page {
-    margin: 0 !important;
-    border-color: transparent !important;
-    break-inside: avoid;
-    page-break-inside: avoid;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
-}`;
 
   return (
     <article
-      className="worksheet-page box-border flex flex-col overflow-hidden border border-neutral-300 bg-white text-neutral-950"
+      data-sheet-id={sheetId}
+      className={`worksheet-page box-border flex flex-col overflow-hidden bg-white text-neutral-500 ${printSource ? "is-print-source" : ""}`}
       data-paper={layout.paper}
       data-style={layout.style}
+      data-guide={layout.guide}
       style={{
         width: layout.pageWidth,
         height: layout.pageHeight,
@@ -40,7 +38,6 @@ export function WorksheetSheet({ layout }: { layout: WorksheetLayout }) {
         paddingLeft: layout.sideMargin,
       }}
     >
-      <style>{pageRule}</style>
       <div className="min-h-0 flex-1 overflow-hidden">
         {layout.lines.map((line) => (
           <svg
@@ -51,15 +48,18 @@ export function WorksheetSheet({ layout }: { layout: WorksheetLayout }) {
             height={layout.rowHeightPx}
             viewBox={`0 0 ${layout.contentWidthPx} ${layout.rowHeightPx}`}
           >
-            <line
-              x1="0"
-              y1={layout.baselinePx}
-              x2={layout.contentWidthPx}
-              y2={layout.baselinePx}
-              stroke={paint.baselineStroke}
-              strokeWidth="1"
-              strokeDasharray={paint.baselineDasharray}
-            />
+            {layout.guideLines.map((guide) => (
+              <line
+                key={guide.id}
+                x1="0"
+                y1={guide.y}
+                x2={layout.contentWidthPx}
+                y2={guide.y}
+                stroke={paint.baselineStroke}
+                strokeWidth={guide.dashed ? 1.15 : 1.6}
+                strokeDasharray={guide.dashed ? paint.baselineDasharray : undefined}
+              />
+            ))}
             <text
               x="2"
               y={layout.baselinePx}
@@ -93,7 +93,7 @@ export function WorksheetSheet({ layout }: { layout: WorksheetLayout }) {
         style={{ height: layout.footerHeight }}
       >
         {layout.watermark.enabled ? (
-          <p className="text-[11px] leading-none text-neutral-300">
+          <p className="font-body text-[11px] leading-none text-neutral-300">
             {layout.watermark.text}
           </p>
         ) : null}

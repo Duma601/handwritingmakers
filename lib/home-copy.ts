@@ -4,33 +4,36 @@ export const HOME_TITLE =
   "Handwriting Worksheets — Free Printable Practice Sheets (A4 & Letter)";
 
 export const HOME_DESCRIPTION =
-  "Free printable handwriting worksheets and tracing sheets for print and cursive. Practice letters, numbers, and sight words on real A4 and US Letter paper.";
+  "Free printable handwriting worksheets for A4 and US Letter. Download practice sheets or type any text to create your own tracing page.";
 
-export const categories = [
+export const packs = [
   {
     href: paths.letters,
-    label: "Letter tracing worksheets",
-    detail: "Uppercase and lowercase print letters.",
+    kicker: "Aa",
+    tone: "bg-sky",
+    title: "Letter tracing",
+    detail: "Uppercase and lowercase, one letter per page.",
   },
   {
     href: paths.numbers,
-    label: "Number tracing worksheets",
-    detail: "Digits from 0 through 9.",
+    kicker: "123",
+    tone: "bg-sun",
+    title: "Number tracing",
+    detail: "Digits 0 through 9, with clear stroke paths.",
   },
   {
     href: paths.sightWords,
-    label: "Sight word worksheets",
-    detail: "Words the reader already knows.",
+    kicker: "the",
+    tone: "bg-mint",
+    title: "Sight words",
+    detail: "Words kids already know — read, trace, then write.",
   },
   {
     href: paths.cursive,
-    label: "Cursive handwriting worksheets",
-    detail: "Joined letters for schools that teach cursive.",
-  },
-  {
-    href: paths.byGrade,
-    label: "Handwriting worksheets by grade",
-    detail: "A starting point from the early years upward.",
+    kicker: "ab",
+    tone: "bg-grape",
+    title: "Cursive",
+    detail: "Joins, loops, and letters that connect.",
   },
 ] as const;
 

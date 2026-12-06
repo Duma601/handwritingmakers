@@ -1,22 +1,32 @@
 import type { Metadata } from "next";
-import { StubPage } from "@/components/stub-page";
+import { LegalShell } from "@/components/legal-shell";
 import { absoluteUrl, paths } from "@/lib/routes";
 
+const title = "About — Handwriting Makers";
+const description =
+  "About Handwriting Makers, free printable handwriting and tracing sheets for home and classroom.";
+
 export const metadata: Metadata = {
-  title: "About",
-  description:
-    "About Handwriting Makers, a site for free printable handwriting worksheets.",
+  title: { absolute: title },
+  description,
   alternates: { canonical: absoluteUrl(paths.about) },
 };
 
 export default function AboutPage() {
   return (
-    <StubPage title="About">
+    <LegalShell title="About">
       <p>
-        Handwriting Makers publishes free printable handwriting worksheets
-        for personal study and non-profit classroom use. The full worksheet
-        guides and generators are still being written.
+        Handwriting Makers makes free printable handwriting and tracing sheets
+        for home and classroom.
       </p>
-    </StubPage>
+      <p>
+        Use the generators to practice letters, numbers, sight words, cursive,
+        or any custom text on A4 or US Letter paper.
+      </p>
+      <p>
+        Category packs linked from the home page are coming soon. No account is
+        required.
+      </p>
+    </LegalShell>
   );
 }
