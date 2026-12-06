@@ -50,7 +50,7 @@ export function WeeklySheets() {
               </div>
               <div className="no-print mt-4 flex flex-wrap gap-2">
                 <a
-                  className="btn btn-sun"
+                  className="btn btn-ghost"
                   href={`/pdf/${pdfName[sheet.id]}-letter.pdf`}
                   download
                 >
