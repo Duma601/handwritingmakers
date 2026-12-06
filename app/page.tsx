@@ -95,14 +95,15 @@ export default function HomePage() {
         />
       </section>
 
-      <section className="mx-auto max-w-[1180px] px-4 py-6 lg:px-10">
-        <p className="font-caption text-2xl text-coral">start here</p>
-        <h2 className="font-display text-4xl text-ink sm:text-5xl">Pick a pack</h2>
-        <p className="mt-2 max-w-2xl text-lg">
-          Four choices, sorted the way kids actually learn. Every page is one
-          skill, one sheet.
-        </p>
-        <ul className="mt-6 grid gap-4 lg:grid-cols-4">
+      <section className="bg-ink py-8">
+        <div className="mx-auto max-w-[1180px] px-4 lg:px-10">
+          <p className="font-caption text-2xl text-sun">start here</p>
+          <h2 className="font-display text-4xl text-white sm:text-5xl">Pick a pack</h2>
+          <p className="mt-2 max-w-2xl text-lg text-white">
+            Four choices, sorted the way kids actually learn. Every page is one
+            skill, one sheet.
+          </p>
+          <ul className="mt-6 grid gap-4 lg:grid-cols-4">
           {packs.map((pack) => {
             const className = "sticker relative block h-full bg-white p-4";
             const body = (
@@ -132,7 +133,8 @@ export default function HomePage() {
               </li>
             );
           })}
-        </ul>
+          </ul>
+        </div>
       </section>
 
       <section className="mx-auto max-w-[900px] px-4 py-14 text-center lg:px-10">

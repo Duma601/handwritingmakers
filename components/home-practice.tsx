@@ -83,7 +83,7 @@ export function HomePractice() {
       <noscript className="mt-3 block">
         {"Don't want to type? Download a ready-made sheet below."}
       </noscript>
-      <div className="mt-4 h-44 overflow-hidden rounded-xl border-[2.5px] border-ink bg-white">
+      <div className="mt-4 overflow-hidden rounded-xl border-[2.5px] border-ink bg-white">
         <ScaledSheet layout={layout} sheetId={SHEET_ID} />
       </div>
     </div>
